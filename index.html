@@ -689,10 +689,67 @@
 
     // ==================== АУДІО (Web Audio API, 20 сигналів) ====================
     let audioCtx = null;
+    let wakeLock = null;
+
     function getCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
+    }
+
+    function unlockAudio() {
+      try {
+        const ctx = getCtx();
+        const buffer = ctx.createBuffer(1, 1, 22050);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        source.start(0);
+      } catch (e) {}
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (wakeLock) { wakeLock.release(); wakeLock = null; }
+      } catch (e) {}
+    }
+
+    function haptic(ms = 40) {
+      if (!state.settings.vibration) return;
+      try {
+        const tgHaptic = window.Telegram?.WebApp?.HapticFeedback;
+        if (tgHaptic) {
+          tgHaptic.impactOccurred(ms >= 60 ? 'heavy' : 'light');
+          return;
+        }
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2200);
     }
 
     function tone(freq, dur, type = 'sine', delay = 0, vol = 0.25) {
@@ -1135,8 +1192,11 @@
       if (timer.running) {
         clearInterval(timer.interval);
         timer.running = false;
+        releaseWakeLock();
         renderTimerUI();
       } else {
+        unlockAudio();
+        requestWakeLock();
         timer.running = true;
         timer.endAt = Date.now() + timer.remaining * 1000;
         timer.interval = setInterval(() => {
