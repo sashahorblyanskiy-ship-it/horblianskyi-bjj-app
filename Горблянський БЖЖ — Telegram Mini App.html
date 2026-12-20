@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Горблянський БЖЖ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tatami: {
+              950: '#060B14',
+              900: '#0B1322',
+              850: '#101B30',
+              800: '#16243E',
+              700: '#1F3356'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0A0E14;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.06), transparent 40%),
+        radial-gradient(circle at 85% 18%, rgba(59, 130, 246, 0.05), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(148, 163, 184, 0.04), transparent 50%);
+      color: #E2E8F0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: linear-gradient(155deg, rgba(24, 30, 41, 0.78), rgba(14, 18, 26, 0.90));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+    .icon-gradient {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(14, 165, 233, 0.08));
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 4px 12px rgba(56, 189, 248, 0.08),
+        0 0 8px rgba(59, 130, 246, 0.07);
+      color: #BAE6FD;
+    }
+    .icon-gradient svg {
+      filter: drop-shadow(0 0 3px rgba(96, 165, 250, 0.28));
+    }
+    .view-fade {
+      animation: viewFade 0.22s ease-out;
+    }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-100">
+  <div id="app" class="max-w-md mx-auto min-h-screen px-4 pt-4 pb-8 flex flex-col">
+
+    <!-- Верхня панель (лише логотип і налаштування) -->
+    <header class="flex items-center justify-between mb-5">
+      <button onclick="openScreen('home')" class="flex items-center gap-2.5 group focus:outline-none" aria-label="На головну">
+        <div class="w-11 h-11 rounded-2xl icon-gradient flex items-center justify-center p-1.5 group-active:scale-95 transition">
+          <!-- Мінімалістичний векторний логотип борця в кімоно -->
+          <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="14" r="6.5" fill="currentColor"/>
+            <path d="M18 28L25 22H39L46 28L51 44L43 46L39 36V44H25V36L21 46L13 44L18 28Z" fill="currentColor"/>
+            <path d="M27 22L32 34L37 22" stroke="#0B1322" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="22" y="40" width="20" height="4.2" rx="1.5" fill="#0B1322"/>
+            <path d="M30 42L26 52M34 42L38 52" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </button>
+
+      <button onclick="openScreen('settings')" aria-label="Налаштування" class="w-11 h-11 rounded-2xl icon-gradient flex items-center justify-center hover:text-white active:scale-95 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- ==================== ГОЛОВНЕ МЕНЮ ==================== -->
+    <section id="screen-home" class="view-fade flex-1 flex flex-col gap-4">
+      <!-- Віджет: На цьому тижні -->
+      <div class="glass-card rounded-3xl p-4 border border-sky-400/20">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold text-slate-200">На цьому тижні</span>
+          <span id="week-count" class="text-xs font-medium text-sky-300 bg-sky-500/15 border border-sky-400/25 px-2.5 py-1 rounded-full">0 / 7</span>
+        </div>
+        <div id="week-strip" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- Велика акцентна картка: Тренування -->
+      <button onclick="openScreen('workouts')" class="w-full glass-card rounded-3xl p-5 flex items-center justify-between group active:scale-[0.98] transition border border-sky-400/30 bg-gradient-to-br from-blue-500/18 via-sky-950/28 to-tatami-900">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl icon-gradient flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="3"/>
+              <path d="M16 2v4M8 2v4M3 10h18"/>
+              <path d="M9 15l2 2 4-4"/>
+            </svg>
+          </div>
+          <span class="text-lg font-bold tracking-tight text-white">Тренування</span>
+        </div>
+        <svg class="w-5 h-5 text-sky-300/70 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+
+      <!-- Симетрична сітка: Таймер, Комплекси, Вправи -->
+      <div class="grid grid-cols-2 gap-3.5">
+        <button onclick="openScreen('timer')" class="col-span-2 glass-card rounded-3xl p-4 flex items-center justify-between active:scale-[0.98] transition border border-sky-400/20 hover:border-sky-400/35 bg-gradient-to-br from-blue-500/14 via-sky-950/22 to-tatami-900">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl icon-gradient flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <circle cx="12" cy="13" r="8"/>
+                <path d="M12 9v4l2.5 2.5"/>
+                <path d="M9 2h6"/>
+              </svg>
+            </div>
+            <span class="text-base font-semibold text-white">Таймер</span>
+          </div>
+          <svg class="w-5 h-5 text-sky-300/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <button onclick="openScreen('complexes')" class="glass-card rounded-3xl p-5 flex flex-col items-start gap-4 active:scale-[0.98] transition border border-sky-400/20 hover:border-sky-400/35 bg-gradient-to-br from-blue-500/14 via-sky-950/22 to-tatami-900">
+          <div class="w-12 h-12 rounded-2xl icon-gradient flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 3L3 8l9 5 9-5-9-5z"/>
+              <path d="M3 13l9 5 9-5"/>
+              <path d="M3 18l9 5 9-5"/>
+            </svg>
+          </div>
+          <span class="text-base font-semibold text-white">Комплекси</span>
+        </button>
+
+        <button onclick="openScreen('exercises')" class="glass-card rounded-3xl p-5 flex flex-col items-start gap-4 active:scale-[0.98] transition border border-sky-400/20 hover:border-sky-400/35 bg-gradient-to-br from-blue-500/14 via-sky-950/22 to-tatami-900">
+          <div class="w-12 h-12 rounded-2xl icon-gradient flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect x="4" y="5" width="16" height="14" rx="3"/>
+              <path d="M8 10h8M8 14h5"/>
+            </svg>
+          </div>
+          <span class="text-base font-semibold text-white">Вправи</span>
+        </button>
+      </div>
+
+      <!-- Нагадування "Давай напрацюємо це" (показується лише якщо є нотатка) -->
+      <div id="stuck-reminder" class="hidden glass-card rounded-3xl p-4 border border-sky-400/30 bg-gradient-to-br from-sky-500/12 to-tatami-900">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-semibold text-sky-300 mb-1">Давай напрацюємо це</div>
+            <p id="stuck-reminder-text" class="text-sm text-slate-200 leading-snug"></p>
+          </div>
+          <button onclick="promoteStuckToFocus()" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 active:scale-95 transition">
+            У фокус
+          </button>
+        </div>
+      </div>
+
+      <!-- Фокус тижня (в самому низу) -->
+      <div class="mt-auto glass-card rounded-3xl p-4 border border-sky-400/20">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-300">Фокус тижня</span>
+          <button onclick="openFocusModal()" class="text-xs text-slate-400 hover:text-sky-300 transition">Змінити</button>
+        </div>
+        <p id="weekly-focus-text" class="text-sm text-slate-200 font-medium leading-snug"></p>
+      </div>
+    </section>
+
+    <!-- ==================== ТРЕНУВАННЯ ==================== -->
+    <section id="screen-workouts" class="hidden view-fade flex-1 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openScreen('home')" class="flex items-center gap-1.5 text-sm font-medium text-sky-300 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Назад
+        </button>
+        <h2 class="text-base font-bold text-white">Тренування</h2>
+        <button onclick="openAddWorkoutModal()" class="text-xs font-semibold px-3 py-1.5 rounded-xl icon-gradient active:scale-95 transition">+ Нове</button>
+      </div>
+
+      <!-- Вибір дня тижня -->
+      <div id="workouts-day-strip" class="grid grid-cols-7 gap-1.5"></div>
+
+      <!-- Список тренувань -->
+      <div id="workouts-list" class="flex flex-col gap-3.5 pb-6"></div>
+    </section>
+
+    <!-- ==================== ТАЙМЕР ==================== -->
+    <section id="screen-timer" class="hidden view-fade flex-1 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openScreen('home')" class="flex items-center gap-1.5 text-sm font-medium text-sky-300 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Назад
+        </button>
+        <h2 class="text-base font-bold text-white">Таймер</h2>
+        <div class="w-12"></div>
+      </div>
+
+      <!-- Круговий індикатор таймера -->
+      <div class="glass-card rounded-3xl p-6 flex flex-col items-center justify-center relative border border-sky-400/20">
+        <div id="timer-phase-label" class="text-xs uppercase tracking-[0.2em] font-semibold text-sky-300 mb-3">ГОТОВИЙ</div>
+        <div class="relative w-56 h-56 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="88" stroke="rgba(148,163,184,0.14)" stroke-width="10" fill="none"/>
+            <circle id="timer-ring" cx="100" cy="100" r="88" stroke="url(#timerGrad)" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="552.92" stroke-dashoffset="0"/>
+            <defs>
+              <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#3B82F6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div id="timer-display" class="text-5xl font-bold tracking-tight tabular-nums text-white">05:00</div>
+            <div id="timer-sub" class="text-xs text-slate-400 mt-1.5">Раунд 1 / 5 • Цикл 1 / 1</div>
+          </div>
+        </div>
+
+        <!-- Керування -->
+        <div class="flex items-center gap-3 mt-5 w-full">
+          <button onclick="resetTimer()" class="flex-1 py-3 rounded-2xl glass-card text-sm font-semibold text-slate-200 active:scale-95 transition">Скинути</button>
+          <button id="timer-toggle-btn" onclick="toggleTimer()" class="flex-[1.5] py-3 rounded-2xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/25 active:scale-95 transition">Старт</button>
+          <button onclick="skipTimerPhase()" class="flex-1 py-3 rounded-2xl glass-card text-sm font-semibold text-slate-200 active:scale-95 transition">Далі</button>
+        </div>
+      </div>
+
+      <!-- Налаштування інтервалів -->
+      <div class="glass-card rounded-3xl p-4 flex flex-col gap-3 border border-sky-400/15">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-300">Робота</span>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustTimerCfg('workSec', -15)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">-</button>
+            <span id="val-workSec" class="w-16 text-center text-sm font-semibold tabular-nums text-white">05:00</span>
+            <button onclick="adjustTimerCfg('workSec', 15)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">+</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-300">Відпочинок</span>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustTimerCfg('restSec', -10)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">-</button>
+            <span id="val-restSec" class="w-16 text-center text-sm font-semibold tabular-nums text-white">01:00</span>
+            <button onclick="adjustTimerCfg('restSec', 10)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">+</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-300">Раунди</span>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustTimerCfg('rounds', -1)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">-</button>
+            <span id="val-rounds" class="w-16 text-center text-sm font-semibold tabular-nums text-white">5</span>
+            <button onclick="adjustTimerCfg('rounds', 1)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">+</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-300">Цикли</span>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustTimerCfg('cycles', -1)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">-</button>
+            <span id="val-cycles" class="w-16 text-center text-sm font-semibold tabular-nums text-white">1</span>
+            <button onclick="adjustTimerCfg('cycles', 1)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">+</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-300">Пауза між циклами</span>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustTimerCfg('cycleRestSec', -15)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">-</button>
+            <span id="val-cycleRestSec" class="w-16 text-center text-sm font-semibold tabular-nums text-white">02:00</span>
+            <button onclick="adjustTimerCfg('cycleRestSec', 15)" class="w-8 h-8 rounded-xl bg-white/5 text-white font-bold active:scale-90">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== КОМПЛЕКСИ ==================== -->
+    <section id="screen-complexes" class="hidden view-fade flex-1 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openScreen('home')" class="flex items-center gap-1.5 text-sm font-medium text-sky-300 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Назад
+        </button>
+        <h2 class="text-base font-bold text-white">Комплекси</h2>
+        <button onclick="openAddComplexModal()" class="text-xs font-semibold px-3 py-1.5 rounded-xl icon-gradient active:scale-95 transition">+ Створити</button>
+      </div>
+
+      <div class="grid grid-cols-2 p-1 rounded-2xl glass-card">
+        <button id="tab-complex-my" onclick="setComplexTab('my')" class="py-2 rounded-xl text-xs font-semibold transition">Мої</button>
+        <button id="tab-complex-community" onclick="setComplexTab('community')" class="py-2 rounded-xl text-xs font-semibold transition">Спільнота</button>
+      </div>
+
+      <div id="complexes-list" class="flex flex-col gap-3 pb-6"></div>
+    </section>
+
+    <!-- ==================== ВПРАВИ ==================== -->
+    <section id="screen-exercises" class="hidden view-fade flex-1 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openScreen('home')" class="flex items-center gap-1.5 text-sm font-medium text-sky-300 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Назад
+        </button>
+        <h2 class="text-base font-bold text-white">Вправи</h2>
+        <button onclick="openAddExerciseToLibraryModal()" class="text-xs font-semibold px-3 py-1.5 rounded-xl icon-gradient active:scale-95 transition">+ Додати</button>
+      </div>
+
+      <div class="grid grid-cols-2 p-1 rounded-2xl glass-card">
+        <button id="tab-ex-base" onclick="setExerciseTab('base')" class="py-2 rounded-xl text-xs font-semibold transition">База вправ</button>
+        <button id="tab-ex-community" onclick="setExerciseTab('community')" class="py-2 rounded-xl text-xs font-semibold transition">Спільнота</button>
+      </div>
+
+      <div id="exercises-library-list" class="flex flex-col gap-3 pb-6"></div>
+    </section>
+
+    <!-- ==================== НАЛАШТУВАННЯ ==================== -->
+    <section id="screen-settings" class="hidden view-fade flex-1 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openScreen('home')" class="flex items-center gap-1.5 text-sm font-medium text-sky-300 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Назад
+        </button>
+        <h2 class="text-base font-bold text-white">Налаштування</h2>
+        <div class="w-12"></div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-4 flex flex-col gap-4 border border-sky-400/15">
+        <div>
+          <label class="block text-xs font-semibold text-sky-300 uppercase tracking-wider mb-2">Звук таймера (20 сигналів)</label>
+          <div class="flex gap-2">
+            <select id="setting-sound" onchange="updateSetting('soundType', this.value)" class="flex-1 bg-tatami-900 border border-sky-400/25 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400"></select>
+            <button onclick="playSignal(state.settings.soundType)" class="px-4 py-2.5 rounded-xl icon-gradient text-xs font-semibold active:scale-95 transition">Тест</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-white/10">
+          <span class="text-sm text-slate-200">Вібрація таймера</span>
+          <button id="setting-vibration" onclick="toggleVibration()" class="w-12 h-7 rounded-full transition relative"></button>
+        </div>
+
+        <div class="pt-2 border-t border-white/10">
+          <button onclick="openResetConfirm()" class="w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-sm font-semibold active:scale-95 transition">
+            Скинути всі локальні дані
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Тост-сповіщення -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-2xl glass-card border border-sky-400/35 text-sm font-medium text-white shadow-xl opacity-0 pointer-events-none transition z-50"></div>
+
+  <!-- Модальне вікно: нове тренування -->
+  <div id="modal-workout" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-sky-400/25">
+      <h3 class="text-base font-bold text-white mb-4">Нове тренування</h3>
+      <input id="new-workout-title" type="text" placeholder="Назва (наприклад, Вечірній спаринг)" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white mb-3 focus:outline-none focus:border-sky-400" />
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="fmt-gi" onclick="setNewWorkoutFormat('Gi')" class="py-2 rounded-xl text-sm font-semibold border transition">Gi</button>
+        <button id="fmt-nogi" onclick="setNewWorkoutFormat('No-Gi')" class="py-2 rounded-xl text-sm font-semibold border transition">No-Gi</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-workout')" class="flex-1 py-2.5 rounded-xl bg-white/5 text-slate-300 text-sm font-medium">Скасувати</button>
+        <button onclick="createWorkout()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 text-sm font-bold">Створити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: додати вправу в тренування / базу -->
+  <div id="modal-exercise" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-sky-400/25 max-h-[90vh] overflow-y-auto">
+      <h3 id="modal-ex-title" class="text-base font-bold text-white mb-3">Додати вправу</h3>
+      <div class="flex flex-col gap-2.5">
+        <select id="ex-block" class="bg-tatami-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white">
+          <option value="Розминка">Розминка</option>
+          <option value="Основна робота" selected>Основна робота</option>
+          <option value="Заминка">Заминка</option>
+        </select>
+        <select id="ex-tag" class="bg-tatami-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white">
+          <option value="Warm-up">Warm-up</option>
+          <option value="Takedowns">Takedowns</option>
+          <option value="Guard">Guard</option>
+          <option value="Passing">Passing</option>
+          <option value="Top Control">Top Control</option>
+          <option value="Bottom">Bottom</option>
+          <option value="Submissions">Submissions</option>
+          <option value="CrossFit">CrossFit</option>
+        </select>
+        <input id="ex-name" type="text" placeholder="Назва вправи / техніки" class="bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+        <textarea id="ex-desc" rows="2" placeholder="Короткий опис або ключові деталі" class="bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+        <input id="ex-video" type="url" placeholder="Посилання на YouTube (необов'язково)" class="bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Робота (сек)</label>
+            <input id="ex-work" type="number" min="0" value="180" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-2.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Відпоч. (сек)</label>
+            <input id="ex-rest" type="number" min="0" value="30" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-2.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Раунди</label>
+            <input id="ex-rounds" type="number" min="1" value="3" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-2.5 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 mt-1">
+          <input id="ex-share" type="checkbox" class="accent-sky-400" />
+          Поділитися в спільноту
+        </label>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button onclick="closeModal('modal-exercise')" class="flex-1 py-2.5 rounded-xl bg-white/5 text-slate-300 text-sm font-medium">Скасувати</button>
+        <button onclick="saveExerciseModal()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 text-sm font-bold">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: новий комплекс -->
+  <div id="modal-complex" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-sky-400/25">
+      <h3 class="text-base font-bold text-white mb-3">Новий комплекс</h3>
+      <input id="cx-name" type="text" placeholder="Назва комплексу" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white mb-2.5" />
+      <select id="cx-tag" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white mb-2.5">
+        <option value="Warm-up">Warm-up</option>
+        <option value="Guard">Guard</option>
+        <option value="Passing">Passing</option>
+        <option value="Top Control">Top Control</option>
+        <option value="Submissions">Submissions</option>
+        <option value="CrossFit">CrossFit</option>
+      </select>
+      <textarea id="cx-desc" rows="2" placeholder="Опис або перелік вправ" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white mb-2.5"></textarea>
+      <input id="cx-video" type="url" placeholder="Посилання на YouTube (необов'язково)" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white mb-2.5" />
+      <label class="flex items-center gap-2 text-xs text-slate-300 mb-4">
+        <input id="cx-share" type="checkbox" class="accent-sky-400" />
+        Поділитися в спільноту
+      </label>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-complex')" class="flex-1 py-2.5 rounded-xl bg-white/5 text-slate-300 text-sm font-medium">Скасувати</button>
+        <button onclick="createComplex()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 text-sm font-bold">Створити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: завершення тренування (рефлексія) -->
+  <div id="modal-finish" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-sky-400/25">
+      <h3 class="text-base font-bold text-white mb-3">Підсумок тренування</h3>
+      <div class="flex flex-col gap-2.5">
+        <textarea id="fin-worked" rows="2" placeholder="Що вийшло найкраще?" class="bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white"></textarea>
+        <textarea id="fin-stuck" rows="2" placeholder="Де застряг / що не вийшло?" class="bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white"></textarea>
+        <input id="fin-next" type="text" placeholder="Фокус на наступне тренування" class="bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button onclick="closeModal('modal-finish')" class="flex-1 py-2.5 rounded-xl bg-white/5 text-slate-300 text-sm font-medium">Скасувати</button>
+        <button onclick="confirmFinishWorkout()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 text-sm font-bold">Завершити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: фокус тижня -->
+  <div id="modal-focus" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-sky-400/25">
+      <h3 class="text-base font-bold text-white mb-3">Фокус тижня</h3>
+      <input id="focus-input" type="text" placeholder="Наприклад: Захист від проходу Toreando" class="w-full bg-tatami-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white mb-4" />
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-focus')" class="flex-1 py-2.5 rounded-xl bg-white/5 text-slate-300 text-sm font-medium">Скасувати</button>
+        <button onclick="saveFocus()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 text-sm font-bold">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: підтвердження скидання -->
+  <div id="modal-reset" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-rose-500/30">
+      <h3 class="text-base font-bold text-white mb-2">Скинути всі дані?</h3>
+      <p class="text-xs text-slate-400 mb-4">Локальні тренування, комплекси та вправи будуть видалені.</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-reset')" class="flex-1 py-2.5 rounded-xl bg-white/5 text-slate-300 text-sm font-medium">Скасувати</button>
+        <button onclick="resetAllData()" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-bold">Скинути</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+    const STORAGE_KEY = 'horblianskyi_bjj_v3';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 88;
+
+    const SOUND_OPTIONS = [
+      { id: 'gong', label: 'Класичний гонг' },
+      { id: 'heavy_gong', label: 'Важкий гонг' },
+      { id: 'double_beep', label: 'Подвійний біп' },
+      { id: 'triple_beep', label: 'Потрійний біп' },
+      { id: 'quad_beep', label: 'Чотириразовий біп' },
+      { id: 'bell', label: 'Ринг-дзвінок' },
+      { id: 'soft_chime', label: "М'який дзвінок" },
+      { id: 'whistle', label: 'Свисток' },
+      { id: 'metronome', label: 'Метроном' },
+      { id: 'xylophone', label: 'Ксилофон' },
+      { id: 'laser', label: 'Лазер' },
+      { id: 'bass_hit', label: 'Бас-удар' },
+      { id: 'arcade', label: 'Аркада' },
+      { id: 'sonar', label: 'Сонар' },
+      { id: 'horn', label: 'Клаксон' },
+      { id: 'fanfare', label: 'Фанфари' },
+      { id: 'siren', label: 'Коротка сирена' },
+      { id: 'ping', label: 'Чистий пінг' },
+      { id: 'pulse', label: 'Імпульс' },
+      { id: 'sharp', label: 'Різкий сигнал' }
+    ];
+
+    function getDefaultState() {
+      return {
+        selectedDay: (new Date().getDay() + 6) % 7,
+        weeklyFocus: 'Утримання бек-контролю та контроль відворотів',
+        lastStuck: '',
+        workouts: [],
+        complexes: [],
+        communityComplexes: [
+          { id: 'cc1', name: 'Розминка для гарду (10 хв)', tag: 'Warm-up', desc: 'Shrimping, Granby rolls, Technical stand-up', video: '' }
+        ],
+        exercisesBase: [
+          { id: 'eb1', name: 'Knee Slice Pass', tag: 'Passing', block: 'Основна робота', desc: 'Контроль андерхука і голови перед проходом.', video: '', workSec: 180, restSec: 30, rounds: 3 }
+        ],
+        communityExercises: [
+          { id: 'ce1', name: 'Armbar from Closed Guard', tag: 'Submissions', block: 'Основна робота', desc: 'Кут 90 градусів, притиснута нога до потилиці.', video: '', workSec: 180, restSec: 30, rounds: 3 }
+        ],
+        settings: { soundType: 'gong', vibration: true }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeComplexTab = 'my';
+    let activeExerciseTab = 'base';
+    let newWorkoutFormat = 'Gi';
+    let exerciseModalTarget = { mode: 'workout', workoutId: null };
+    let finishTargetWorkoutId = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2200);
+    }
+
+    function haptic(ms = 40) {
+      if (!state.settings.vibration) return;
+      try {
+        if (window.Telegram?.WebApp?.HapticFeedback) {
+          window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+        } else if (navigator.vibrate) {
+          navigator.vibrate(ms);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== АУДІО (Web Audio API, 20 сигналів) ====================
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function tone(freq, dur, type = 'sine', delay = 0, vol = 0.25) {
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playCountdownBeep() {
+      tone(880, 0.09, 'sine', 0, 0.2);
+      haptic(25);
+    }
+
+    function playSignal(id) {
+      haptic(70);
+      switch (id) {
+        case 'gong': tone(220, 0.9, 'triangle', 0, 0.35); tone(440, 0.6, 'sine', 0, 0.15); break;
+        case 'heavy_gong': tone(140, 1.1, 'sawtooth', 0, 0.22); tone(280, 0.8, 'triangle', 0, 0.18); break;
+        case 'double_beep': tone(900, 0.12, 'square', 0, 0.15); tone(900, 0.12, 'square', 0.18, 0.15); break;
+        case 'triple_beep': [0, 0.15, 0.3].forEach(d => tone(950, 0.09, 'square', d, 0.14)); break;
+        case 'quad_beep': [0, 0.12, 0.24, 0.36].forEach(d => tone(1020, 0.07, 'square', d, 0.13)); break;
+        case 'bell': tone(1200, 0.6, 'sine', 0, 0.25); tone(2400, 0.35, 'sine', 0, 0.12); break;
+        case 'soft_chime': tone(660, 0.45, 'sine', 0, 0.2); tone(990, 0.5, 'sine', 0.12, 0.15); break;
+        case 'whistle': tone(2600, 0.35, 'sine', 0, 0.16); tone(2720, 0.2, 'sine', 0.08, 0.1); break;
+        case 'metronome': tone(1500, 0.05, 'triangle', 0, 0.3); break;
+        case 'xylophone': tone(523, 0.25, 'sine', 0, 0.22); tone(784, 0.3, 'sine', 0.08, 0.2); break;
+        case 'laser': tone(1400, 0.25, 'sawtooth', 0, 0.12); break;
+        case 'bass_hit': tone(90, 0.45, 'sine', 0, 0.4); break;
+        case 'arcade': tone(523, 0.08, 'square', 0, 0.12); tone(659, 0.08, 'square', 0.09, 0.12); tone(1046, 0.16, 'square', 0.18, 0.12); break;
+        case 'sonar': tone(1320, 0.6, 'sine', 0, 0.2); break;
+        case 'horn': tone(420, 0.35, 'sawtooth', 0, 0.15); tone(525, 0.35, 'sawtooth', 0, 0.12); break;
+        case 'fanfare': tone(523, 0.14, 'triangle', 0, 0.2); tone(659, 0.14, 'triangle', 0.14, 0.2); tone(784, 0.28, 'triangle', 0.28, 0.24); break;
+        case 'siren': tone(700, 0.18, 'sawtooth', 0, 0.14); tone(1100, 0.18, 'sawtooth', 0.18, 0.14); break;
+        case 'ping': tone(1760, 0.22, 'sine', 0, 0.22); break;
+        case 'pulse': tone(330, 0.15, 'triangle', 0, 0.28); tone(330, 0.15, 'triangle', 0.2, 0.22); break;
+        default: tone(1100, 0.2, 'sawtooth', 0, 0.2);
+      }
+    }
+
+    // ==================== НАВІГАЦІЯ ====================
+    function openScreen(name) {
+      ['home', 'workouts', 'timer', 'complexes', 'exercises', 'settings'].forEach(id => {
+        document.getElementById(`screen-${id}`).classList.toggle('hidden', id !== name);
+      });
+      if (name === 'home') renderHome();
+      if (name === 'workouts') renderWorkouts();
+      if (name === 'timer') renderTimerUI();
+      if (name === 'complexes') renderComplexes();
+      if (name === 'exercises') renderExercisesLibrary();
+      if (name === 'settings') renderSettings();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ==================== ГОЛОВНА ====================
+    function renderHome() {
+      const strip = document.getElementById('week-strip');
+      const activeDays = new Set(state.workouts.map(w => w.day));
+      document.getElementById('week-count').textContent = `${activeDays.size} / 7`;
+      strip.innerHTML = DAYS.map((d, i) => {
+        const has = activeDays.has(i);
+        const isSel = i === state.selectedDay;
+        return `<button onclick="state.selectedDay=${i};saveState();openScreen('workouts')" class="py-2.5 rounded-xl flex flex-col items-center gap-1 border text-xs font-semibold transition ${
+          isSel ? 'bg-sky-500/20 border-sky-400/50 text-white' : 'bg-white/5 border-white/5 text-slate-400'
+        }"><span>${d}</span><span class="w-1.5 h-1.5 rounded-full ${has ? 'bg-sky-400 shadow-[0_0_6px_#38BDF8]' : 'bg-white/15'}"></span></button>`;
+      }).join('');
+
+      document.getElementById('weekly-focus-text').textContent = state.weeklyFocus || 'Не задано — натисни «Змінити»';
+      const rem = document.getElementById('stuck-reminder');
+      if (state.lastStuck) {
+        rem.classList.remove('hidden');
+        document.getElementById('stuck-reminder-text').textContent = state.lastStuck;
+      } else {
+        rem.classList.add('hidden');
+      }
+    }
+
+    function openFocusModal() {
+      document.getElementById('focus-input').value = state.weeklyFocus || '';
+      openModal('modal-focus');
+    }
+    function saveFocus() {
+      state.weeklyFocus = document.getElementById('focus-input').value.trim();
+      saveState();
+      closeModal('modal-focus');
+      renderHome();
+      showToast('Фокус тижня оновлено');
+    }
+    function promoteStuckToFocus() {
+      state.weeklyFocus = state.lastStuck;
+      state.lastStuck = '';
+      saveState();
+      renderHome();
+      showToast('Додано у фокус тижня');
+    }
+
+    // ==================== ТРЕНУВАННЯ ====================
+    function selectDay(dayIndex) {
+      state.selectedDay = dayIndex;
+      saveState();
+      renderWorkouts();
+    }
+
+    function openAddWorkoutModal() {
+      document.getElementById('new-workout-title').value = '';
+      setNewWorkoutFormat('Gi');
+      openModal('modal-workout');
+    }
+
+    function setNewWorkoutFormat(fmt) {
+      newWorkoutFormat = fmt;
+      const gi = document.getElementById('fmt-gi');
+      const ng = document.getElementById('fmt-nogi');
+      gi.className = `py-2 rounded-xl text-sm font-semibold border transition ${fmt === 'Gi' ? 'bg-sky-500/20 border-sky-400/50 text-sky-200' : 'bg-white/5 border-white/10 text-slate-400'}`;
+      ng.className = `py-2 rounded-xl text-sm font-semibold border transition ${fmt === 'No-Gi' ? 'bg-sky-500/20 border-sky-400/50 text-sky-200' : 'bg-white/5 border-white/10 text-slate-400'}`;
+    }
+
+    function createWorkout() {
+      const title = document.getElementById('new-workout-title').value.trim();
+      if (!title) return showToast('Введи назву тренування');
+      state.workouts.unshift({
+        id: 'w_' + Date.now(),
+        day: state.selectedDay,
+        title,
+        format: newWorkoutFormat,
+        completed: false,
+        items: [],
+        reflection: null
+      });
+      saveState();
+      closeModal('modal-workout');
+      renderWorkouts();
+      showToast('Тренування створено');
+    }
+
+    function deleteWorkout(id) {
+      state.workouts = state.workouts.filter(w => w.id !== id);
+      saveState();
+      renderWorkouts();
+    }
+
+    function toggleWorkoutItem(wId, itemId) {
+      const w = state.workouts.find(x => x.id === wId);
+      const it = w?.items.find(x => x.id === itemId);
+      if (it) { it.done = !it.done; saveState(); renderWorkouts(); }
+    }
+
+    function removeWorkoutItem(wId, itemId) {
+      const w = state.workouts.find(x => x.id === wId);
+      if (w) { w.items = w.items.filter(x => x.id !== itemId); saveState(); renderWorkouts(); }
+    }
+
+    function openAddExerciseToWorkout(wId) {
+      exerciseModalTarget = { mode: 'workout', workoutId: wId };
+      document.getElementById('modal-ex-title').textContent = 'Додати вправу в тренування';
+      document.getElementById('ex-name').value = '';
+      document.getElementById('ex-desc').value = '';
+      document.getElementById('ex-video').value = '';
+      document.getElementById('ex-share').checked = false;
+      openModal('modal-exercise');
+    }
+
+    function openAddExerciseToLibraryModal() {
+      exerciseModalTarget = { mode: 'library', workoutId: null };
+      document.getElementById('modal-ex-title').textContent = 'Додати вправу в базу';
+      document.getElementById('ex-name').value = '';
+      document.getElementById('ex-desc').value = '';
+      document.getElementById('ex-video').value = '';
+      document.getElementById('ex-share').checked = false;
+      openModal('modal-exercise');
+    }
+
+    function saveExerciseModal() {
+      const name = document.getElementById('ex-name').value.trim();
+      if (!name) return showToast('Введи назву вправи');
+      const item = {
+        id: 'ex_' + Date.now(),
+        block: document.getElementById('ex-block').value,
+        tag: document.getElementById('ex-tag').value,
+        name,
+        desc: document.getElementById('ex-desc').value.trim(),
+        video: document.getElementById('ex-video').value.trim(),
+        workSec: parseInt(document.getElementById('ex-work').value) || 0,
+        restSec: parseInt(document.getElementById('ex-rest').value) || 0,
+        rounds: parseInt(document.getElementById('ex-rounds').value) || 1,
+        done: false
+      };
+      const share = document.getElementById('ex-share').checked;
+
+      if (exerciseModalTarget.mode === 'workout') {
+        const w = state.workouts.find(x => x.id === exerciseModalTarget.workoutId);
+        if (w) w.items.push(item);
+      } else {
+        state.exercisesBase.unshift(item);
+      }
+      if (share) state.communityExercises.unshift({ ...item, id: 'ce_' + Date.now() });
+
+      saveState();
+      closeModal('modal-exercise');
+      if (exerciseModalTarget.mode === 'workout') renderWorkouts();
+      else renderExercisesLibrary();
+      showToast(share ? 'Збережено та додано в спільноту' : 'Вправу збережено');
+    }
+
+    function openFinishModal(wId) {
+      finishTargetWorkoutId = wId;
+      document.getElementById('fin-worked').value = '';
+      document.getElementById('fin-stuck').value = '';
+      document.getElementById('fin-next').value = '';
+      openModal('modal-finish');
+    }
+
+    function confirmFinishWorkout() {
+      const w = state.workouts.find(x => x.id === finishTargetWorkoutId);
+      if (w) {
+        const stuck = document.getElementById('fin-stuck').value.trim();
+        w.completed = true;
+        w.reflection = {
+          worked: document.getElementById('fin-worked').value.trim(),
+          stuck,
+          next: document.getElementById('fin-next').value.trim()
+        };
+        if (stuck) state.lastStuck = stuck;
+      }
+      saveState();
+      closeModal('modal-finish');
+      renderWorkouts();
+      showToast('Тренування завершено!');
+    }
+
+    function launchTimerFromExercise(workSec, restSec, rounds) {
+      timer.cfg.workSec = workSec > 0 ? workSec : 60;
+      timer.cfg.restSec = restSec >= 0 ? restSec : 30;
+      timer.cfg.rounds = rounds > 0 ? rounds : 1;
+      resetTimer();
+      openScreen('timer');
+      showToast('Таймер налаштовано під вправу');
+    }
+
+    function getYoutubeEmbed(url) {
+      if (!url) return '';
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? `https://www.youtube.com/embed/${m[1]}` : '';
+    }
+
+    function renderWorkouts() {
+      document.getElementById('workouts-day-strip').innerHTML = DAYS.map((d, i) => `
+        <button onclick="selectDay(${i})" class="py-2 rounded-xl text-xs font-semibold border transition ${
+          i === state.selectedDay ? 'bg-sky-500/25 border-sky-400/50 text-white' : 'bg-white/5 border-white/5 text-slate-400'
+        }">${d}</button>`).join('');
+
+      const list = document.getElementById('workouts-list');
+      const items = state.workouts.filter(w => w.day === state.selectedDay);
+      if (!items.length) {
+        list.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-slate-400">На цей день тренувань ще немає.<br/>Натисни <span class="text-sky-300 font-semibold">+ Нове</span>.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(w => `
+        <div class="glass-card rounded-3xl p-4 border ${w.completed ? 'border-sky-400/40' : 'border-white/10'}">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-white">${w.title}</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300">${w.format}</span>
+              </div>
+              ${w.completed ? '<span class="text-[11px] text-sky-300 font-medium">Завершено</span>' : ''}
+            </div>
+            <button onclick="deleteWorkout('${w.id}')" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1">Видалити</button>
+          </div>
+
+          <div class="flex flex-col gap-2 mb-3">
+            ${w.items.map(it => {
+              const yt = getYoutubeEmbed(it.video);
+              return `
+                <div class="p-3 rounded-2xl bg-tatami-900/80 border border-white/5">
+                  <div class="flex items-start justify-between gap-2">
+                    <button onclick="toggleWorkoutItem('${w.id}','${it.id}')" class="text-left flex items-start gap-2.5">
+                      <span class="mt-0.5 w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${it.done ? 'bg-sky-400 border-sky-400 text-slate-950' : 'border-slate-500'}">${it.done ? '✓' : ''}</span>
+                      <div>
+                        <div class="text-sm font-semibold ${it.done ? 'line-through text-slate-500' : 'text-white'}">${it.name}</div>
+                        <div class="flex flex-wrap gap-1.5 mt-1">
+                          <span class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-slate-300">${it.block}</span>
+                          <span class="text-[10px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300">${it.tag}</span>
+                        </div>
+                      </div>
+                    </button>
+                    <button onclick="removeWorkoutItem('${w.id}','${it.id}')" class="text-slate-500 hover:text-rose-400 text-xs">✕</button>
+                  </div>
+                  ${it.desc ? `<p class="text-xs text-slate-400 mt-2">${it.desc}</p>` : ''}
+                  ${it.workSec > 0 ? `<button onclick="launchTimerFromExercise(${it.workSec},${it.restSec},${it.rounds})" class="mt-2.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-200 active:scale-95 transition">▶ Таймер (${formatMMSS(it.workSec)} × ${it.rounds})</button>` : ''}
+                  ${yt ? `<iframe src="${yt}" class="w-full h-40 rounded-xl mt-2.5 border border-white/10" allowfullscreen></iframe>` : ''}
+                </div>`;
+            }).join('')}
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="openAddExerciseToWorkout('${w.id}')" class="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 active:scale-95 transition">+ Вправа</button>
+            ${!w.completed ? `<button onclick="openFinishModal('${w.id}')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 text-xs font-bold active:scale-95 transition">Завершити</button>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    // ==================== ТАЙМЕР ====================
+    const timer = {
+      cfg: { workSec: 300, restSec: 60, rounds: 5, cycles: 1, cycleRestSec: 120 },
+      running: false,
+      phase: 'work',
+      round: 1,
+      cycle: 1,
+      remaining: 300,
+      phaseTotal: 300,
+      endAt: 0,
+      lastBeepSec: -1,
+      interval: null
+    };
+
+    function renderTimerConfigUI() {
+      document.getElementById('val-workSec').textContent = formatMMSS(timer.cfg.workSec);
+      document.getElementById('val-restSec').textContent = formatMMSS(timer.cfg.restSec);
+      document.getElementById('val-rounds').textContent = timer.cfg.rounds;
+      document.getElementById('val-cycles').textContent = timer.cfg.cycles;
+      document.getElementById('val-cycleRestSec').textContent = formatMMSS(timer.cfg.cycleRestSec);
+    }
+
+    function renderTimerUI() {
+      renderTimerConfigUI();
+      document.getElementById('timer-display').textContent = formatMMSS(timer.remaining);
+      document.getElementById('timer-sub').textContent = `Раунд ${timer.round} / ${timer.cfg.rounds} • Цикл ${timer.cycle} / ${timer.cfg.cycles}`;
+      document.getElementById('timer-phase-label').textContent = !timer.running ? 'ГОТОВИЙ' : (timer.phase === 'work' ? 'РОБОТА' : 'ВІДПОЧИНОК');
+      document.getElementById('timer-toggle-btn').textContent = timer.running ? 'Пауза' : 'Старт';
+      const progress = timer.phaseTotal > 0 ? (1 - timer.remaining / timer.phaseTotal) : 0;
+      document.getElementById('timer-ring').style.strokeDashoffset = (RING_CIRCUMFERENCE * progress).toFixed(2);
+    }
+
+    function adjustTimerCfg(key, delta) {
+      if (timer.running) return;
+      const min = (key === 'rounds' || key === 'cycles') ? 1 : (key === 'workSec' ? 15 : 0);
+      timer.cfg[key] = Math.max(min, timer.cfg[key] + delta);
+      resetTimer();
+    }
+
+    function resetTimer() {
+      clearInterval(timer.interval);
+      timer.running = false;
+      timer.phase = 'work';
+      timer.round = 1;
+      timer.cycle = 1;
+      timer.remaining = timer.cfg.workSec;
+      timer.phaseTotal = timer.cfg.workSec;
+      timer.lastBeepSec = -1;
+      renderTimerUI();
+    }
+
+    function advanceTimerPhase() {
+      playSignal(state.settings.soundType);
+      timer.lastBeepSec = -1;
+      if (timer.phase === 'work') {
+        if (timer.round < timer.cfg.rounds) {
+          if (timer.cfg.restSec > 0) {
+            timer.phase = 'rest';
+            timer.remaining = timer.phaseTotal = timer.cfg.restSec;
+          } else {
+            timer.round++;
+            timer.remaining = timer.phaseTotal = timer.cfg.workSec;
+          }
+        } else if (timer.cycle < timer.cfg.cycles) {
+          timer.cycle++;
+          timer.round = 1;
+          if (timer.cfg.cycleRestSec > 0) {
+            timer.phase = 'rest';
+            timer.remaining = timer.phaseTotal = timer.cfg.cycleRestSec;
+          } else {
+            timer.phase = 'work';
+            timer.remaining = timer.phaseTotal = timer.cfg.workSec;
+          }
+        } else {
+          resetTimer();
+          showToast('Таймер завершено!');
+          return;
+        }
+      } else {
+        if (timer.round < timer.cfg.rounds && timer.phaseTotal === timer.cfg.restSec) {
+          timer.round++;
+        }
+        timer.phase = 'work';
+        timer.remaining = timer.phaseTotal = timer.cfg.workSec;
+      }
+      timer.endAt = Date.now() + timer.remaining * 1000;
+      renderTimerUI();
+    }
+
+    function skipTimerPhase() {
+      advanceTimerPhase();
+    }
+
+    function toggleTimer() {
+      if (timer.running) {
+        clearInterval(timer.interval);
+        timer.running = false;
+        renderTimerUI();
+      } else {
+        timer.running = true;
+        timer.endAt = Date.now() + timer.remaining * 1000;
+        timer.interval = setInterval(() => {
+          const left = Math.ceil((timer.endAt - Date.now()) / 1000);
+          if (left <= 3 && left > 0 && left !== timer.lastBeepSec) {
+            timer.lastBeepSec = left;
+            playCountdownBeep();
+          }
+          if (left <= 0) {
+            advanceTimerPhase();
+          } else {
+            timer.remaining = left;
+            renderTimerUI();
+          }
+        }, 200);
+        renderTimerUI();
+      }
+    }
+
+    // ==================== КОМПЛЕКСИ ====================
+    function setComplexTab(tab) {
+      activeComplexTab = tab;
+      renderComplexes();
+    }
+    function openAddComplexModal() {
+      document.getElementById('cx-name').value = '';
+      document.getElementById('cx-desc').value = '';
+      document.getElementById('cx-video').value = '';
+      document.getElementById('cx-share').checked = false;
+      openModal('modal-complex');
+    }
+    function createComplex() {
+      const name = document.getElementById('cx-name').value.trim();
+      if (!name) return showToast('Введи назву комплексу');
+      const cx = {
+        id: 'cx_' + Date.now(),
+        name,
+        tag: document.getElementById('cx-tag').value,
+        desc: document.getElementById('cx-desc').value.trim(),
+        video: document.getElementById('cx-video').value.trim()
+      };
+      state.complexes.unshift(cx);
+      if (document.getElementById('cx-share').checked) {
+        state.communityComplexes.unshift({ ...cx, id: 'cc_' + Date.now() });
+      }
+      saveState();
+      closeModal('modal-complex');
+      renderComplexes();
+      showToast('Комплекс створено');
+    }
+    function deleteComplex(id) {
+      state.complexes = state.complexes.filter(c => c.id !== id);
+      saveState();
+      renderComplexes();
+    }
+    function renderComplexes() {
+      document.getElementById('tab-complex-my').className = `py-2 rounded-xl text-xs font-semibold transition ${activeComplexTab === 'my' ? 'bg-sky-500/25 text-white' : 'text-slate-400'}`;
+      document.getElementById('tab-complex-community').className = `py-2 rounded-xl text-xs font-semibold transition ${activeComplexTab === 'community' ? 'bg-sky-500/25 text-white' : 'text-slate-400'}`;
+      const list = activeComplexTab === 'my' ? state.complexes : state.communityComplexes;
+      const box = document.getElementById('complexes-list');
+      if (!list.length) {
+        box.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-slate-400">Список порожній.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(c => {
+        const yt = getYoutubeEmbed(c.video);
+        return `
+          <div class="glass-card rounded-3xl p-4 border border-white/10">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">${c.name}</h3>
+                <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300">${c.tag}</span>
+              </div>
+              ${activeComplexTab === 'my' ? `<button onclick="deleteComplex('${c.id}')" class="text-xs text-slate-500 hover:text-rose-400">✕</button>` : ''}
+            </div>
+            ${c.desc ? `<p class="text-xs text-slate-400 mt-2">${c.desc}</p>` : ''}
+            ${yt ? `<iframe src="${yt}" class="w-full h-40 rounded-xl mt-2.5 border border-white/10" allowfullscreen></iframe>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== ВПРАВИ ====================
+    function setExerciseTab(tab) {
+      activeExerciseTab = tab;
+      renderExercisesLibrary();
+    }
+    function renderExercisesLibrary() {
+      document.getElementById('tab-ex-base').className = `py-2 rounded-xl text-xs font-semibold transition ${activeExerciseTab === 'base' ? 'bg-sky-500/25 text-white' : 'text-slate-400'}`;
+      document.getElementById('tab-ex-community').className = `py-2 rounded-xl text-xs font-semibold transition ${activeExerciseTab === 'community' ? 'bg-sky-500/25 text-white' : 'text-slate-400'}`;
+      const list = activeExerciseTab === 'base' ? state.exercisesBase : state.communityExercises;
+      const box = document.getElementById('exercises-library-list');
+      if (!list.length) {
+        box.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-slate-400">Вправ ще немає.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(ex => {
+        const yt = getYoutubeEmbed(ex.video);
+        return `
+          <div class="glass-card rounded-3xl p-4 border border-white/10">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">${ex.name}</h3>
+                <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300">${ex.tag}</span>
+              </div>
+              ${ex.workSec > 0 ? `<button onclick="launchTimerFromExercise(${ex.workSec},${ex.restSec},${ex.rounds})" class="text-[11px] font-semibold px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-200">▶ Таймер</button>` : ''}
+            </div>
+            ${ex.desc ? `<p class="text-xs text-slate-400 mt-2">${ex.desc}</p>` : ''}
+            ${yt ? `<iframe src="${yt}" class="w-full h-40 rounded-xl mt-2.5 border border-white/10" allowfullscreen></iframe>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== НАЛАШТУВАННЯ ====================
+    function renderSettings() {
+      const sel = document.getElementById('setting-sound');
+      sel.innerHTML = SOUND_OPTIONS.map(o => `<option value="${o.id}" ${o.id === state.settings.soundType ? 'selected' : ''}>${o.label}</option>`).join('');
+      const vib = document.getElementById('setting-vibration');
+      vib.className = `w-12 h-7 rounded-full transition relative ${state.settings.vibration ? 'bg-sky-400' : 'bg-white/15'}`;
+      vib.innerHTML = `<span class="absolute top-1 w-5 h-5 rounded-full bg-white transition ${state.settings.vibration ? 'left-6' : 'left-1'}"></span>`;
+    }
+    function updateSetting(key, val) {
+      state.settings[key] = val;
+      saveState();
+      showToast('Збережено');
+    }
+    function toggleVibration() {
+      state.settings.vibration = !state.settings.vibration;
+      saveState();
+      renderSettings();
+    }
+    function openResetConfirm() { openModal('modal-reset'); }
+    function resetAllData() {
+      state = getDefaultState();
+      saveState();
+      closeModal('modal-reset');
+      openScreen('home');
+      showToast('Дані скинуто');
+    }
+
+    // Ініціалізація
+    try { window.Telegram?.WebApp?.ready(); window.Telegram?.WebApp?.expand(); } catch (e) {}
+    renderHome();
+  </script>
+</body>
+</html>
