@@ -919,23 +919,6 @@
       if (w) { w.items = w.items.filter(x => x.id !== itemId); saveState(); syncWorkoutToCloud(w); renderWorkouts(); }
     }
 
-    function deleteWorkout(id) {
-      state.workouts = state.workouts.filter(w => w.id !== id);
-      saveState();
-      renderWorkouts();
-    }
-
-    function toggleWorkoutItem(wId, itemId) {
-      const w = state.workouts.find(x => x.id === wId);
-      const it = w?.items.find(x => x.id === itemId);
-      if (it) { it.done = !it.done; saveState(); renderWorkouts(); }
-    }
-
-    function removeWorkoutItem(wId, itemId) {
-      const w = state.workouts.find(x => x.id === wId);
-      if (w) { w.items = w.items.filter(x => x.id !== itemId); saveState(); renderWorkouts(); }
-    }
-
     function openAddExerciseToWorkout(wId) {
       exerciseModalTarget = { mode: 'workout', workoutId: wId };
       document.getElementById('modal-ex-title').textContent = 'Додати вправу в тренування';
@@ -985,7 +968,6 @@
         state.communityExercises.unshift(ce);
         if (exerciseModalTarget.mode === 'workout') syncExerciseToCloud(ce, false, true);
       }
-      if (share) state.communityExercises.unshift({ ...item, id: 'ce_' + Date.now() });
 
       saveState();
       closeModal('modal-exercise');
