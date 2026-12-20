@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Горблянський БЖЖ</title>
+  <title>БЖЖ трекер</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -211,6 +211,13 @@
 
       <!-- Круговий індикатор таймера -->
       <div class="glass-card rounded-3xl p-6 flex flex-col items-center justify-center relative border border-sky-400/20">
+        <!-- Швидкі пресети -->
+        <div class="flex items-center gap-2 mb-4 w-full">
+          <button onclick="applyTimerPreset(300, 60, 5)" class="flex-1 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300 hover:border-sky-400/40 active:scale-95 transition">5/1 × 5</button>
+          <button onclick="applyTimerPreset(180, 30, 4)" class="flex-1 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300 hover:border-sky-400/40 active:scale-95 transition">3/0.5 × 4</button>
+          <button onclick="applyTimerPreset(60, 60, 6)" class="flex-1 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300 hover:border-sky-400/40 active:scale-95 transition">1/1 × 6</button>
+        </div>
+
         <div id="timer-phase-label" class="text-xs uppercase tracking-[0.2em] font-semibold text-sky-300 mb-3">ГОТОВИЙ</div>
         <div class="relative w-56 h-56 flex items-center justify-center">
           <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
@@ -220,6 +227,10 @@
               <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#38BDF8"/>
                 <stop offset="100%" stop-color="#3B82F6"/>
+              </linearGradient>
+              <linearGradient id="timerRestGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FBBF24"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
               </linearGradient>
             </defs>
           </svg>
@@ -1074,6 +1085,13 @@
             <button onclick="openAddExerciseToWorkout('${w.id}')" class="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 active:scale-95 transition">+ Вправа</button>
             ${!w.completed ? `<button onclick="openFinishModal('${w.id}')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 text-xs font-bold active:scale-95 transition">Завершити</button>` : ''}
           </div>
+          ${w.reflection && (w.reflection.worked || w.reflection.stuck || w.reflection.next) ? `
+            <div class="mt-3 pt-3 border-t border-white/10 flex flex-col gap-1.5 text-xs">
+              ${w.reflection.worked ? `<p class="text-slate-300"><span class="text-sky-300 font-semibold">Вийшло:</span> ${w.reflection.worked}</p>` : ''}
+              ${w.reflection.stuck ? `<p class="text-slate-300"><span class="text-amber-300 font-semibold">Застряг:</span> ${w.reflection.stuck}</p>` : ''}
+              ${w.reflection.next ? `<p class="text-slate-300"><span class="text-emerald-300 font-semibold">Далі:</span> ${w.reflection.next}</p>` : ''}
+            </div>
+          ` : ''}
         </div>`).join('');
     }
 
@@ -1103,10 +1121,25 @@
       renderTimerConfigUI();
       document.getElementById('timer-display').textContent = formatMMSS(timer.remaining);
       document.getElementById('timer-sub').textContent = `Раунд ${timer.round} / ${timer.cfg.rounds} • Цикл ${timer.cycle} / ${timer.cfg.cycles}`;
-      document.getElementById('timer-phase-label').textContent = !timer.running ? 'ГОТОВИЙ' : (timer.phase === 'work' ? 'РОБОТА' : 'ВІДПОЧИНОК');
+      const phaseLabel = document.getElementById('timer-phase-label');
+      const isRest = timer.running && timer.phase === 'rest';
+      phaseLabel.textContent = !timer.running ? 'ГОТОВИЙ' : (isRest ? 'ВІДПОЧИНОК' : 'РОБОТА');
+      phaseLabel.className = `text-xs uppercase tracking-[0.2em] font-semibold mb-3 ${isRest ? 'text-amber-300' : 'text-sky-300'}`;
       document.getElementById('timer-toggle-btn').textContent = timer.running ? 'Пауза' : 'Старт';
       const progress = timer.phaseTotal > 0 ? (1 - timer.remaining / timer.phaseTotal) : 0;
-      document.getElementById('timer-ring').style.strokeDashoffset = (RING_CIRCUMFERENCE * progress).toFixed(2);
+      const ring = document.getElementById('timer-ring');
+      ring.setAttribute('stroke', isRest ? 'url(#timerRestGrad)' : 'url(#timerGrad)');
+      ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * progress).toFixed(2);
+    }
+
+    function applyTimerPreset(workSec, restSec, rounds) {
+      if (timer.running) return;
+      timer.cfg.workSec = workSec;
+      timer.cfg.restSec = restSec;
+      timer.cfg.rounds = rounds;
+      timer.cfg.cycles = 1;
+      resetTimer();
+      showToast('Пресет застосовано');
     }
 
     function adjustTimerCfg(key, delta) {
