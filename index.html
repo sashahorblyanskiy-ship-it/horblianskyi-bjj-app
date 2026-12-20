@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Горблянський БЖЖ</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -493,6 +494,14 @@
     const STORAGE_KEY = 'horblianskyi_bjj_v3';
     const RING_CIRCUMFERENCE = 2 * Math.PI * 88;
 
+    // ==================== ПІДКЛЮЧЕННЯ ДО SUPABASE ====================
+    const SUPABASE_URL = 'https://rfwdtabgrdvutelovqfs.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_zKKfu5PsdzsFZEi6kVqKZQ_QPXs0Inf';
+    const sb = (window.supabase && SUPABASE_URL && SUPABASE_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+    const TG_USER_ID = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || null;
+
     const SOUND_OPTIONS = [
       { id: 'gong', label: 'Класичний гонг' },
       { id: 'heavy_gong', label: 'Важкий гонг' },
@@ -557,29 +566,124 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function formatMMSS(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', 'pointer-events-none');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2200);
-    }
-
-    function haptic(ms = 40) {
-      if (!state.settings.vibration) return;
+    async function syncUserToCloud() {
+      if (!sb || !TG_USER_ID) return;
       try {
-        if (window.Telegram?.WebApp?.HapticFeedback) {
-          window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
-        } else if (navigator.vibrate) {
-          navigator.vibrate(ms);
+        await sb.from('app_users').upsert({
+          telegram_id: TG_USER_ID,
+          weekly_focus: state.weeklyFocus || '',
+          last_stuck: state.lastStuck || '',
+          sound_type: state.settings.soundType || 'gong',
+          vibration: !!state.settings.vibration,
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+    }
+
+    async function syncWorkoutToCloud(w) {
+      if (!sb || !TG_USER_ID || !w) return;
+      try {
+        await sb.from('app_workouts').upsert({
+          id: w.id,
+          telegram_id: TG_USER_ID,
+          day: w.day,
+          title: w.title,
+          format: w.format,
+          completed: !!w.completed,
+          items: w.items || [],
+          reflection: w.reflection || null
+        });
+      } catch (e) {}
+    }
+
+    async function deleteWorkoutFromCloud(id) {
+      if (!sb || !TG_USER_ID) return;
+      try { await sb.from('app_workouts').delete().eq('id', id).eq('telegram_id', TG_USER_ID); } catch (e) {}
+    }
+
+    async function syncComplexToCloud(cx, isPublic = false) {
+      if (!sb) return;
+      try {
+        await sb.from('app_complexes').upsert({
+          id: cx.id,
+          telegram_id: TG_USER_ID,
+          name: cx.name,
+          tag: cx.tag,
+          desc_text: cx.desc || '',
+          video: cx.video || '',
+          is_public: isPublic
+        });
+      } catch (e) {}
+    }
+
+    async function deleteComplexFromCloud(id) {
+      if (!sb || !TG_USER_ID) return;
+      try { await sb.from('app_complexes').delete().eq('id', id).eq('telegram_id', TG_USER_ID); } catch (e) {}
+    }
+
+    async function syncExerciseToCloud(ex, isBase = false, isPublic = false) {
+      if (!sb) return;
+      try {
+        await sb.from('app_exercises').upsert({
+          id: ex.id,
+          telegram_id: TG_USER_ID,
+          block: ex.block || 'Основна робота',
+          tag: ex.tag || 'Guard',
+          name: ex.name,
+          desc_text: ex.desc || '',
+          video: ex.video || '',
+          work_sec: ex.workSec || 0,
+          rest_sec: ex.restSec || 0,
+          rounds: ex.rounds || 1,
+          is_base: isBase,
+          is_public: isPublic
+        });
+      } catch (e) {}
+    }
+
+    async function loadFromCloud() {
+      if (!sb) return;
+      try {
+        if (TG_USER_ID) {
+          const { data: u } = await sb.from('app_users').select('*').eq('telegram_id', TG_USER_ID).maybeSingle();
+          if (u) {
+            if (typeof u.weekly_focus === 'string') state.weeklyFocus = u.weekly_focus;
+            if (typeof u.last_stuck === 'string') state.lastStuck = u.last_stuck;
+            if (u.sound_type) state.settings.soundType = u.sound_type;
+            if (typeof u.vibration === 'boolean') state.settings.vibration = u.vibration;
+          }
+          const { data: ws } = await sb.from('app_workouts').select('*').eq('telegram_id', TG_USER_ID).order('created_at', { ascending: false });
+          if (Array.isArray(ws) && ws.length) {
+            state.workouts = ws.map(w => ({
+              id: w.id, day: w.day, title: w.title, format: w.format,
+              completed: w.completed, items: w.items || [], reflection: w.reflection || null
+            }));
+          }
+          const { data: myCx } = await sb.from('app_complexes').select('*').eq('telegram_id', TG_USER_ID).order('created_at', { ascending: false });
+          if (Array.isArray(myCx) && myCx.length) {
+            state.complexes = myCx.map(c => ({ id: c.id, name: c.name, tag: c.tag, desc: c.desc_text, video: c.video }));
+          }
         }
+        const { data: pubCx } = await sb.from('app_complexes').select('*').eq('is_public', true).order('created_at', { ascending: false });
+        if (Array.isArray(pubCx) && pubCx.length) {
+          state.communityComplexes = pubCx.map(c => ({ id: c.id, name: c.name, tag: c.tag, desc: c.desc_text, video: c.video }));
+        }
+        const { data: baseEx } = await sb.from('app_exercises').select('*').eq('is_base', true).order('created_at', { ascending: false });
+        if (Array.isArray(baseEx) && baseEx.length) {
+          state.exercisesBase = baseEx.map(e => ({
+            id: e.id, block: e.block, tag: e.tag, name: e.name, desc: e.desc_text,
+            video: e.video, workSec: e.work_sec, restSec: e.rest_sec, rounds: e.rounds
+          }));
+        }
+        const { data: pubEx } = await sb.from('app_exercises').select('*').eq('is_public', true).order('created_at', { ascending: false });
+        if (Array.isArray(pubEx) && pubEx.length) {
+          state.communityExercises = pubEx.map(e => ({
+            id: e.id, block: e.block, tag: e.tag, name: e.name, desc: e.desc_text,
+            video: e.video, workSec: e.work_sec, restSec: e.rest_sec, rounds: e.rounds
+          }));
+        }
+        saveState();
+        renderHome();
       } catch (e) {}
     }
 
@@ -685,6 +789,7 @@
     function saveFocus() {
       state.weeklyFocus = document.getElementById('focus-input').value.trim();
       saveState();
+      syncUserToCloud();
       closeModal('modal-focus');
       renderHome();
       showToast('Фокус тижня оновлено');
@@ -693,6 +798,7 @@
       state.weeklyFocus = state.lastStuck;
       state.lastStuck = '';
       saveState();
+      syncUserToCloud();
       renderHome();
       showToast('Додано у фокус тижня');
     }
@@ -721,7 +827,7 @@
     function createWorkout() {
       const title = document.getElementById('new-workout-title').value.trim();
       if (!title) return showToast('Введи назву тренування');
-      state.workouts.unshift({
+      const w = {
         id: 'w_' + Date.now(),
         day: state.selectedDay,
         title,
@@ -729,11 +835,31 @@
         completed: false,
         items: [],
         reflection: null
-      });
+      };
+      state.workouts.unshift(w);
       saveState();
+      syncWorkoutToCloud(w);
       closeModal('modal-workout');
       renderWorkouts();
       showToast('Тренування створено');
+    }
+
+    function deleteWorkout(id) {
+      state.workouts = state.workouts.filter(w => w.id !== id);
+      saveState();
+      deleteWorkoutFromCloud(id);
+      renderWorkouts();
+    }
+
+    function toggleWorkoutItem(wId, itemId) {
+      const w = state.workouts.find(x => x.id === wId);
+      const it = w?.items.find(x => x.id === itemId);
+      if (it) { it.done = !it.done; saveState(); syncWorkoutToCloud(w); renderWorkouts(); }
+    }
+
+    function removeWorkoutItem(wId, itemId) {
+      const w = state.workouts.find(x => x.id === wId);
+      if (w) { w.items = w.items.filter(x => x.id !== itemId); saveState(); syncWorkoutToCloud(w); renderWorkouts(); }
     }
 
     function deleteWorkout(id) {
@@ -792,9 +918,15 @@
 
       if (exerciseModalTarget.mode === 'workout') {
         const w = state.workouts.find(x => x.id === exerciseModalTarget.workoutId);
-        if (w) w.items.push(item);
+        if (w) { w.items.push(item); syncWorkoutToCloud(w); }
       } else {
         state.exercisesBase.unshift(item);
+        syncExerciseToCloud(item, true, share);
+      }
+      if (share) {
+        const ce = { ...item, id: 'ce_' + Date.now() };
+        state.communityExercises.unshift(ce);
+        if (exerciseModalTarget.mode === 'workout') syncExerciseToCloud(ce, false, true);
       }
       if (share) state.communityExercises.unshift({ ...item, id: 'ce_' + Date.now() });
 
@@ -824,6 +956,8 @@
           next: document.getElementById('fin-next').value.trim()
         };
         if (stuck) state.lastStuck = stuck;
+        syncWorkoutToCloud(w);
+        syncUserToCloud();
       }
       saveState();
       closeModal('modal-finish');
@@ -1044,8 +1178,10 @@
         desc: document.getElementById('cx-desc').value.trim(),
         video: document.getElementById('cx-video').value.trim()
       };
+      const share = document.getElementById('cx-share').checked;
       state.complexes.unshift(cx);
-      if (document.getElementById('cx-share').checked) {
+      syncComplexToCloud(cx, share);
+      if (share) {
         state.communityComplexes.unshift({ ...cx, id: 'cc_' + Date.now() });
       }
       saveState();
@@ -1056,6 +1192,7 @@
     function deleteComplex(id) {
       state.complexes = state.complexes.filter(c => c.id !== id);
       saveState();
+      deleteComplexFromCloud(id);
       renderComplexes();
     }
     function renderComplexes() {
@@ -1126,11 +1263,13 @@
     function updateSetting(key, val) {
       state.settings[key] = val;
       saveState();
+      syncUserToCloud();
       showToast('Збережено');
     }
     function toggleVibration() {
       state.settings.vibration = !state.settings.vibration;
       saveState();
+      syncUserToCloud();
       renderSettings();
     }
     function openResetConfirm() { openModal('modal-reset'); }
@@ -1145,6 +1284,7 @@
     // Ініціалізація
     try { window.Telegram?.WebApp?.ready(); window.Telegram?.WebApp?.expand(); } catch (e) {}
     renderHome();
+    loadFromCloud();
   </script>
 </body>
 </html>
